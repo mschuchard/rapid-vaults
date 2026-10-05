@@ -94,6 +94,8 @@ Currently you set the path to the keys and other files via the environment varia
 
 ### API
 
+The API accepts the same settings as the CLI flags expressed as a Ruby hash with symbol keys: `action`, `algorithm`, `file`, `key`, `nonce`, `tag`, `pw`, `gpgparams`, `binding`, `outdir`, `force`, and `name`. The API returns generated, encrypted, and decrypted data to the caller instead of writing files. Therefore, the `outdir` and `name` settings have no effect on generation, encryption, or decryption via the API, and `force` only has an effect on GPG key generation. The `outdir` setting is required when outputting a binding via the API.
+
 #### Generate SSL Key and Nonce
 
 ```ruby
@@ -145,6 +147,7 @@ ENV['GNUPGHOME'] = '/home/alice/.gnupg'
 options = {
   action: :generate,
   algorithm: :gpgme,
+  force: true,
   gpgparams: <<~GPGPARAMS
     <GnupgKeyParms format="internal">
     Key-Type: DSA
@@ -192,6 +195,19 @@ options = {
   pw: 'secret_password'
 }
 decrypted_contents = RapidVaults::API.main(options)
+```
+
+#### Output a Binding
+
+```ruby
+require 'rapid-vaults'
+
+options = {
+  action: :binding,
+  binding: :puppet,
+  outdir: '/path/to/outdir'
+}
+RapidVaults::API.main(options)
 ```
 
 ### Docker
