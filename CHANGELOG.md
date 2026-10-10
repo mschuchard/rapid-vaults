@@ -1,4 +1,4 @@
-### 1.4.0 (Next)
+### 1.4.0
 - Support specifying a custom basename for output files.
 - Improve password input validation.
 
