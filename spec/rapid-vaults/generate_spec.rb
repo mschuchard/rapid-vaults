@@ -14,6 +14,9 @@ describe Generate do
       expect(File.read('key.txt')).to be_a(String)
       expect(File.read('nonce.txt')).to be_a(String)
     end
+    it 'restricts permissions on the key file from the cli' do
+      expect(File.stat('key.txt').mode & 0o777).to eq(0o600)
+    end
     it 'outputs an array with the key and nonce from the api' do
       generate = Generate.openssl(ui: :api)
       expect(generate).to be_a(Array)

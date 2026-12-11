@@ -6,7 +6,7 @@ Puppet::Functions.create_function(:gpg_decrypt) do
   # @param [String] password_file The password file to use for decryption.
   # @return [String] Returns a string of decrypted contents.
   # @example Decrypting a file.
-  # gpg_encrypt('/path/to/encrypted_data.txt', '/home/alice/.gnupg', '/path/to/password.txt') => 'decrypted'
+  # gpg_decrypt('/path/to/encrypted_data.txt', '/home/alice/.gnupg', '/path/to/password.txt') => 'decrypted'
   dispatch :gpg_decrypt do
     required_param 'String', :file
     required_param 'String', :gpghome
@@ -21,8 +21,6 @@ Puppet::Functions.create_function(:gpg_decrypt) do
       raise 'Rapid Vaults is required to be installed on the puppet master to use this custom function!'
     end
 
-    ENV['GNUPGHOME'] = gpghome
-
-    RapidVaults::API.main(action: :decrypt, algorithm: :gpgme, file: file, pw: password_file)
+    RapidVaults::API.main(action: :decrypt, algorithm: :gpgme, file: file, gpghome: gpghome, pw: File.read(password_file))
   end
 end

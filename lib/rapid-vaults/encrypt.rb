@@ -1,3 +1,6 @@
+require_relative 'gpg_home'
+require_relative 'output_file'
+
 # encrypts strings using supplied encryption settings
 class Encrypt
   # encrypts a string with openssl
@@ -23,8 +26,8 @@ class Encrypt
       end
 
       # output to file
-      File.write(encryptfile, cipher.update(settings[:file]) + cipher.final)
-      File.write(tagfile, cipher.auth_tag)
+      OutputFile.write(encryptfile, cipher.update(settings[:file]) + cipher.final, force: settings[:force])
+      OutputFile.write(tagfile, cipher.auth_tag, force: settings[:force])
       puts "Your #{encryptfile} and associated #{tagfile} for this encryption have been generated."
     when :api
       # return as array
@@ -36,8 +39,8 @@ class Encrypt
   def self.gpgme(settings)
     require 'gpgme'
 
-    # check if GPGHOME env was set
-    puts "Environment variable 'GNUPGHOME' was not set. Files in #{Dir.home}/.gnupg will be used for authentication." unless ENV.fetch('GNUPGHOME', false)
+    # check if GPGHOME env was set (only output for cli so that the api does not pollute the output of the caller)
+    puts "Environment variable 'GNUPGHOME' was not set. Files in #{Dir.home}/.gnupg will be used for authentication." if settings[:ui] == :cli && !ENV.fetch('GNUPGHOME', false)
 
     # setup the encryption parameters
     crypto = GPGME::Crypto.new(armor: true, pinentry_mode: GPGME::PINENTRY_MODE_LOOPBACK)
@@ -53,11 +56,11 @@ class Encrypt
       end
 
       # output to file
-      File.write(encryptfile, crypto.encrypt(settings[:file], symmetric: true, password: settings[:pw]).read)
+      OutputFile.write(encryptfile, GpgHome.with(settings[:gpghome]) { crypto.encrypt(settings[:file], symmetric: true, password: settings[:pw]).read }, force: settings[:force])
       puts "Your #{encryptfile} for this encryption has been generated."
     when :api
       # return as string
-      crypto.encrypt(settings[:file], symmetric: true, password: settings[:pw]).read
+      GpgHome.with(settings[:gpghome]) { crypto.encrypt(settings[:file], symmetric: true, password: settings[:pw]).read }
     end
   end
 end

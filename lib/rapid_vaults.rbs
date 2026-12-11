@@ -17,9 +17,19 @@ class Encrypt
   def self.gpgme: (Hash[Symbol, untyped]) -> String?
 end
 
+class GpgHome
+  LOCK: Mutex
+
+  def self.with: [T] (String?) { () -> T } -> T
+end
+
 class Generate
   def self.openssl: (Hash[Symbol, untyped]) -> [String, String]?
   def self.gpgme: (Hash[Symbol, untyped]) -> nil
+end
+
+class OutputFile
+  def self.write: (String, String, ?force: bool?, ?secret: bool) -> Integer
 end
 
 class RapidVaults

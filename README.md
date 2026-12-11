@@ -94,7 +94,7 @@ Currently you set the path to the keys and other files via the environment varia
 
 ### API
 
-The API accepts the same settings as the CLI flags expressed as a Ruby hash with symbol keys: `action`, `algorithm`, `file`, `key`, `nonce`, `tag`, `pw`, `gpgparams`, `binding`, `outdir`, `force`, and `name`. The API returns generated, encrypted, and decrypted data to the caller instead of writing files. Therefore, the `outdir` and `name` settings have no effect on generation, encryption, or decryption via the API, and `force` only has an effect on GPG key generation. The `outdir` setting is required when outputting a binding via the API.
+The API accepts the same settings as the CLI flags expressed as a Ruby hash with symbol keys: `action`, `algorithm`, `file`, `key`, `nonce`, `tag`, `pw`, `gpgparams`, `gpghome`, `binding`, `outdir`, `force`, and `name`. The API returns generated, encrypted, and decrypted data to the caller instead of writing files. Therefore, the `outdir` and `name` settings have no effect on generation, encryption, or decryption via the API, and `force` only has an effect on GPG key generation. The `outdir` setting is required when outputting a binding via the API. The `gpghome` setting is API-only and optional for GPG encryption and decryption: it sets `GNUPGHOME` for the duration of the call (serialized across threads) and then restores the previous value, instead of requiring the caller to modify the process environment.
 
 #### Generate SSL Key and Nonce
 

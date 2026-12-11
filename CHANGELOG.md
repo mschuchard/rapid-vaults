@@ -1,3 +1,12 @@
+### 1.4.1 (Next)
+- Fix password file setting in Puppet GPG bindings.
+- Restrict permissions to owner on output files.
+- Create output files exclusively unless `--force` is specified, and write them in binary mode.
+- Add `gpghome` API setting for GPG encryption and decryption.
+- Do not output the missing `GNUPGHOME` notice when using the API.
+- Fix Puppet Strings documentation in the bindings.
+- Do not package spec files in the gem.
+
 ### 1.4.0
 - Support specifying a custom basename for output files.
 - Improve password input validation.

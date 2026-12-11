@@ -1,3 +1,5 @@
+require_relative 'output_file'
+
 # generates files necessary for encryption and decryption
 class Generate
   # generates a key and nonce
@@ -19,8 +21,8 @@ class Generate
       end
 
       # output to file
-      File.write(keyfile, cipher.random_key)
-      File.write(noncefile, cipher.random_iv)
+      OutputFile.write(keyfile, cipher.random_key, force: settings[:force], secret: true)
+      OutputFile.write(noncefile, cipher.random_iv, force: settings[:force])
       puts "Your #{keyfile} and #{noncefile} have been generated."
     when :api
       # return as array

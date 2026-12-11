@@ -1,3 +1,6 @@
+require_relative 'gpg_home'
+require_relative 'output_file'
+
 # decrypts strings using supplied decryption settings
 class Decrypt
   # decrypts a string with openssl
@@ -23,7 +26,7 @@ class Decrypt
       end
 
       # output to file
-      File.write(decryptfile, decipher.update(settings[:file]) + decipher.final)
+      OutputFile.write(decryptfile, decipher.update(settings[:file]) + decipher.final, force: settings[:force], secret: true)
       puts "Your #{decryptfile} has been written out."
     when :api
       # output to string
@@ -35,8 +38,8 @@ class Decrypt
   def self.gpgme(settings)
     require 'gpgme'
 
-    # check if GPGHOME env was set
-    puts "Environment variable 'GNUPGHOME' was not set. Files in #{Dir.home}/.gnupg will be used for authentication." unless ENV.fetch('GNUPGHOME', false)
+    # check if GPGHOME env was set (only output for cli so that the api does not pollute the output of the caller)
+    puts "Environment variable 'GNUPGHOME' was not set. Files in #{Dir.home}/.gnupg will be used for authentication." if settings[:ui] == :cli && !ENV.fetch('GNUPGHOME', false)
 
     # setup the decryption parameters
     encrypted = GPGME::Data.new(settings[:file])
@@ -54,11 +57,11 @@ class Decrypt
       end
 
       # output to file
-      File.write(decryptfile, crypto.decrypt(encrypted, password: settings[:pw]).read)
+      OutputFile.write(decryptfile, GpgHome.with(settings[:gpghome]) { crypto.decrypt(encrypted, password: settings[:pw]).read }, force: settings[:force], secret: true)
       puts "Your #{decryptfile} has been written out."
     when :api
       # output to string
-      crypto.decrypt(encrypted, password: settings[:pw]).read
+      GpgHome.with(settings[:gpghome]) { crypto.decrypt(encrypted, password: settings[:pw]).read }
     end
   end
 end

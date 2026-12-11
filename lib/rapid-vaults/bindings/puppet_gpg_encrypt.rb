@@ -21,8 +21,6 @@ Puppet::Functions.create_function(:gpg_encrypt) do
       raise 'Rapid Vaults is required to be installed on the puppet master to use this custom function!'
     end
 
-    ENV['GNUPGHOME'] = gpghome
-
-    RapidVaults::API.main(action: :encrypt, algorithm: :gpgme, file: file, pw: password_file)
+    RapidVaults::API.main(action: :encrypt, algorithm: :gpgme, file: file, gpghome: gpghome, pw: File.read(password_file))
   end
 end
