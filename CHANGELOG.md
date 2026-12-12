@@ -6,6 +6,7 @@
 - Do not output the missing `GNUPGHOME` notice when using the API.
 - Fix Puppet Strings documentation in the bindings.
 - Do not package spec files in the gem.
+- Bump minimum Ruby version to 3.0. This should be a minor version increment, but it is no longer possible to support Ruby < 3.0 anyway, and therefore should have no impact.
 
 ### 1.4.0
 - Support specifying a custom basename for output files.
